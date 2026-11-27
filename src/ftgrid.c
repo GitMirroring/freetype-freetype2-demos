@@ -523,9 +523,6 @@
     FT_Size       size;
     FT_GlyphSlot  slot;
     FT_UInt       glyph_idx;
-    int           scale = (int)st->scale;
-    int           ox    = st->x_origin;
-    int           oy    = st->y_origin;
 
 
     err = FTDemo_Get_Size( handle, &size );
@@ -571,7 +568,7 @@
     }
 
     /* render scaled bitmap */
-    if ( st->work & DO_BITMAP && scale == st->scale )
+    if ( st->work & DO_BITMAP && st->scale == truncf( st->scale ) )
     {
       FT_Glyph  glyph, glyf;
       int       left, top, x_advance, y_advance;
@@ -588,6 +585,9 @@
       {
         int  width = bitg.width;
         int  rows  = bitg.rows;
+        int  scale = (int)st->scale;
+        int  ox    = st->x_origin;
+        int  oy    = st->y_origin;
         int  delta, pix = 1, piy  = 1;
 
 
@@ -627,7 +627,7 @@
             bitg.buffer += delta * bitg.pitch * piy;
         }
 
-        bitg.rows  = rows * piy;
+        bitg.rows = rows * piy;
 
         delta = ox + left * scale;
         if ( delta < 0 )
@@ -710,7 +710,7 @@
         FT_Glyph_Stroke( &glyph, st->stroker, 1 );
 
         error = FTDemo_Sketch_Glyph_Color( handle, display, glyph,
-                                           ox, oy,
+                                           st->x_origin, st->y_origin,
                                            st->outline_color );
         if ( !error )
           FT_Done_Glyph( glyph );
@@ -1155,10 +1155,8 @@
     frc = (int)( 8.0f * frexpf( status.scale, &exp ) );
 
     frc += step;
-    exp += ( frc >> 2 ) - 1;
-    frc  = ( frc  & 3 ) | 4;
 
-    status.scale = ldexpf( 0.125f * frc, exp );
+    status.scale = ldexpf( frc, exp - 3 );
   }
 
 
@@ -1684,7 +1682,7 @@
 
     if ( handle->current_font->num_indices )
     {
-      int  x, frc, exp;
+      int  x;
 
 
       x = snprintf( status.header_buffer, BUFSIZE,
@@ -1698,20 +1696,24 @@
                          display->bitmap->rows - GR_FONT_SIZE,
                          status.header_buffer, display->fore_color );
 
-      frc  = (int)( 8.0f * frexpf( status.scale, &exp ) );
-      exp -= 3;
-      while ( ~frc & 1 )
-      {
-        frc >>= 1;
-        exp ++;
-      }
-
-      if ( exp >= 0 )
+      if ( status.scale == truncf( status.scale ) )
         snprintf( status.header_buffer, sizeof ( status.header_buffer ),
-                  "%d:1", frc << exp );
+                  "%g:1", status.scale );
       else
+      {
+        int  exp;
+        int  frc = (int)( 8.0f * frexpf( status.scale, &exp ) );
+
+
+        while ( ~frc & 1 )
+        {
+          frc >>= 1;
+          exp ++;
+        }
+
         snprintf( status.header_buffer, sizeof ( status.header_buffer ),
-                  "%d:%d", frc, 1 << -exp );
+                  "%d:%d", frc, 1 << ( 3 - exp ) );
+      }
 
       grWriteCellString( display->bitmap,
                          0, display->bitmap->rows - GR_FONT_SIZE,
