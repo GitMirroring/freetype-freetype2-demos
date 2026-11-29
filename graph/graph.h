@@ -303,6 +303,13 @@
                grColor    color );
 
   extern void
+  grFillGrid( grBitmap*  target,
+              int        x,
+              int        y,
+              int        step,
+              grColor    color );
+
+  extern void
   grFillRect( grBitmap*   target,
               int         x,
               int         y,

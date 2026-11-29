@@ -193,6 +193,43 @@ static const grFillHLineFunc  gr_fill_hline_funcs[gr_pixel_mode_max] =
 };
 
 extern void
+grFillGrid( grBitmap*  target,
+            int        x,
+            int        y,
+            int        step,
+            grColor    color )
+{
+  unsigned char*   line;
+  unsigned char*   orig;
+  grFillHLineFunc  hline_func = gr_fill_hline_funcs[target->mode];
+
+  if ( step <= 0 || hline_func == NULL )
+    return;
+
+  orig = target->buffer;
+  if ( target->pitch < 0 )
+    orig -= target->pitch*(target->rows-1);
+
+  /* horizontal lines */
+  y %= step;
+  if ( y < 0 )
+    y += step;
+
+  for ( line = orig + y * target->pitch;
+        y < target->rows;
+        y += step, line += step * target->pitch )
+    hline_func( line, 0, target->width, 1, color );
+
+  /* vertical lines */
+  x %= step;
+  if ( x < 0 )
+    x += step;
+
+  for ( ; x < target->width; x += step )
+    hline_func( orig, x, target->rows, target->pitch, color );
+}
+
+extern void
 grFillHLine( grBitmap*  target,
              int        x,
              int        y,

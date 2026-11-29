@@ -231,27 +231,7 @@
 
 
     if ( xy_incr >= 4 )
-    {
-      int  x2 = x_org;
-      int  y2 = y_org;
-
-
-      for ( ; x2 < st->disp_width; x2 += xy_incr )
-        grFillVLine( st->disp_bitmap, x2, 0,
-                     st->disp_height, st->grid_color );
-
-      for ( x2 = x_org - xy_incr; x2 >= 0; x2 -= xy_incr )
-        grFillVLine( st->disp_bitmap, x2, 0,
-                     st->disp_height, st->grid_color );
-
-      for ( ; y2 < st->disp_height; y2 += xy_incr )
-        grFillHLine( st->disp_bitmap, 0, y2,
-                     st->disp_width, st->grid_color );
-
-      for ( y2 = y_org - xy_incr; y2 >= 0; y2 -= xy_incr )
-        grFillHLine( st->disp_bitmap, 0, y2,
-                     st->disp_width, st->grid_color );
-    }
+      grFillGrid( st->disp_bitmap, x_org, y_org, xy_incr, st->grid_color );
 
     grFillVLine( st->disp_bitmap, x_org, 0,
                  st->disp_height, st->axis_color );
