@@ -307,7 +307,8 @@
               int        x,
               int        y,
               int        step,
-              grColor    color );
+              grColor    fore,
+              grColor    back );
 
   extern void
   grFillRect( grBitmap*   target,

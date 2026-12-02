@@ -192,41 +192,58 @@ static const grFillHLineFunc  gr_fill_hline_funcs[gr_pixel_mode_max] =
   NULL
 };
 
+static const int gr_bpp[gr_pixel_mode_max] =
+{ 0, 0, 0, 1, 1, 2, 2, 3, 4, 0, 0, 0, 0 };
+
 extern void
 grFillGrid( grBitmap*  target,
             int        x,
             int        y,
             int        step,
-            grColor    color )
+            grColor    fore,
+            grColor    back )
 {
   unsigned char*   line;
-  unsigned char*   orig;
+  unsigned char*   orig = target->buffer;
+  int              width = target->width;
+  int              height = target->rows;
+  int              pitch;
+  int              bpp        = gr_bpp[target->mode];
   grFillHLineFunc  hline_func = gr_fill_hline_funcs[target->mode];
 
-  if ( step <= 0 || hline_func == NULL )
+  if ( step <= 0 || hline_func == NULL || !height || !width )
     return;
 
-  orig = target->buffer;
-  if ( target->pitch < 0 )
-    orig -= target->pitch*(target->rows-1);
+  if ( target->pitch > 0 )
+    pitch = target->pitch;
+  else
+  {
+    pitch = -target->pitch;
+    y     = height - 1 - y;
+  }
 
-  /* horizontal lines */
-  y %= step;
-  if ( y < 0 )
-    y += step;
+  /* background with vertical lines */
+  hline_func( orig, 0, width, 1, back );
 
-  for ( line = orig + y * target->pitch;
-        y < target->rows;
-        y += step, line += step * target->pitch )
-    hline_func( line, 0, target->width, 1, color );
-
-  /* vertical lines */
   x %= step;
   if ( x < 0 )
     x += step;
 
-  for ( ; x < target->width; x += step )
-    hline_func( orig, x, target->rows, target->pitch, color );
+  if ( bpp && x < width )
+    hline_func( orig, x, ( width - x - 1 ) / step + 1, bpp * step, fore );
+
+  for ( line = orig + pitch; --height > 0; line += pitch )
+    memcpy( line, orig, pitch );
+
+  /* horizontal lines */
+  height = target->rows;
+
+  y %= step;
+  if ( y < 0 )
+    y += step;
+
+  for ( ; y < height; y += step )
+    hline_func( orig + y * pitch, 0, width, 1, fore );
 }
 
 extern void

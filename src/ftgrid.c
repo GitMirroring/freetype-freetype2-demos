@@ -223,15 +223,18 @@
 
 
   static void
-  grid_status_draw_grid( GridStatus  st )
+  grid_status_prepare( GridStatus       st,
+                       FTDemo_Display*  display )
   {
     int  x_org   = st->x_origin;
     int  y_org   = st->y_origin;
     int  xy_incr = (int)st->scale;
 
-
-    if ( xy_incr >= 4 )
-      grFillGrid( st->disp_bitmap, x_org, y_org, xy_incr, st->grid_color );
+    if ( xy_incr >= 4 && st->do_grid )
+      grFillGrid( st->disp_bitmap, x_org, y_org, xy_incr,
+                  st->grid_color, display->back_color );
+    else
+      FTDemo_Display_Clear( display );
 
     grFillVLine( st->disp_bitmap, x_org, 0,
                  st->disp_height, st->axis_color );
@@ -1923,10 +1926,7 @@
 
     do
     {
-      FTDemo_Display_Clear( display );
-
-      if ( status.do_grid )
-        grid_status_draw_grid( &status );
+      grid_status_prepare( &status, display );
 
       if ( status.work )
         grid_status_draw_outline( &status, handle, display );
