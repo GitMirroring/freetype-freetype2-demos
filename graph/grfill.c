@@ -2,16 +2,25 @@
 #include <stdlib.h>
 #include <memory.h>
 
+/* these function render vertical lines by passing pitch as increment */
+typedef void  (*grFillHLineFunc)( unsigned char*  line,
+                                  int             x,
+                                  int             width,
+                                  int             sx,
+                                  int             incr,
+                                  grColor         color );
+
 static void
-gr_fill_hline_mono( unsigned char*   line,
-                    int              x,
-                    int              width,
-                    int              incr,
-                    grColor          color )
+gr_fill_hline_mono( unsigned char*  line,
+                    int             x,
+                    int             width,
+                    int             sx,
+                    int             incr,
+                    grColor         color )
 {
   int c1, c2, lmask, rmask;
 
-  if ( incr & ~3 )  /* vertical */
+  if ( incr )  /* vertical */
   {
     c1 = c2 = x >> 3;
     lmask = rmask = 0x80 >> (x & 7);
@@ -57,6 +66,7 @@ static void
 gr_fill_hline_4( unsigned char*  line,
                  int             x,
                  int             width,
+                 int             sx,
                  int             incr,
                  grColor         color )
 {
@@ -65,7 +75,7 @@ gr_fill_hline_4( unsigned char*  line,
 
   line += (x >> 1);
 
-  if ( incr & ~3 )  /* vertical */
+  if ( incr )  /* vertical */
   {
     height = width;
     width  = 1;
@@ -86,13 +96,15 @@ gr_fill_hline_4( unsigned char*  line,
 }
 
 static void
-gr_fill_hline_8( unsigned char*   line,
-                 int              x,
-                 int              width,
-                 int              incr,
-                 grColor          color )
+gr_fill_hline_8( unsigned char*  line,
+                 int             x,
+                 int             width,
+                 int             sx,
+                 int             incr,
+                 grColor         color )
 {
   line += x;
+  incr += sx;
 
   if ( incr == 1 )
     memset( line, (int)color.value, (size_t)width );
@@ -105,26 +117,25 @@ gr_fill_hline_8( unsigned char*   line,
 }
 
 static void
-gr_fill_hline_16( unsigned char*  _line,
+gr_fill_hline_16( unsigned char*  line,
                   int             x,
                   int             width,
+                  int             sx,
                   int             incr,
                   grColor         color )
 {
-  unsigned short*  line = (unsigned short*)_line + x;
-
-  /* adjust what looks like pitch */
-  if ( incr & ~3 )
-    incr >>= 1;
+  line += 2 * x;
+  incr += 2 * sx;
 
   for ( ; width > 0; width--, line += incr )
-    *line = (unsigned short)color.value;
+    *(unsigned short*)line = (unsigned short)color.value;
 }
 
 static void
 gr_fill_hline_24( unsigned char*  line,
                   int             x,
                   int             width,
+                  int             sx,
                   int             incr,
                   grColor         color )
 {
@@ -132,16 +143,13 @@ gr_fill_hline_24( unsigned char*  line,
   int  g = color.chroma[1];
   int  b = color.chroma[2];
 
-  line += 3*x;
+  line += 3 * x;
+  incr += 3 * sx;
 
-  if ( incr == 1 && r == g && g == b )
+  if ( incr == 3 && r == g && g == b )
     memset( line, r, (size_t)(width*3) );
   else
   {
-    /* adjust what does not look like pitch */
-    if ( !( incr & ~3 ) )
-      incr *= 3;
-
     for ( ; width > 0; width--, line += incr )
     {
       line[0] = (unsigned char)r;
@@ -152,28 +160,19 @@ gr_fill_hline_24( unsigned char*  line,
 }
 
 static void
-gr_fill_hline_32( unsigned char*  _line,
+gr_fill_hline_32( unsigned char*  line,
                   int             x,
                   int             width,
+                  int             sx,
                   int             incr,
                   grColor         color )
 {
-  uint32_t*  line = (uint32_t*)_line + x;
-
-  /* adjust what looks like pitch */
-  if ( incr & ~3 )
-    incr >>= 2;
+  line += 4 * x;
+  incr += 4 * sx;
 
   for ( ; width > 0; width--, line += incr )
-    *line = color.value;
+    *(uint32_t*)line = color.value;
 }
-
-/* these function render vertical lines by passing pitch as increment */
-typedef void  (*grFillHLineFunc)( unsigned char*  line,
-                                  int             x,
-                                  int             width,
-                                  int             incr,
-                                  grColor         color );
 
 static const grFillHLineFunc  gr_fill_hline_funcs[gr_pixel_mode_max] =
 {
@@ -192,9 +191,6 @@ static const grFillHLineFunc  gr_fill_hline_funcs[gr_pixel_mode_max] =
   NULL
 };
 
-static const int gr_bpp[gr_pixel_mode_max] =
-{ 0, 0, 0, 1, 1, 2, 2, 3, 4, 0, 0, 0, 0 };
-
 extern void
 grFillGrid( grBitmap*  target,
             int        x,
@@ -208,7 +204,6 @@ grFillGrid( grBitmap*  target,
   int              width = target->width;
   int              height = target->rows;
   int              pitch;
-  int              bpp        = gr_bpp[target->mode];
   grFillHLineFunc  hline_func = gr_fill_hline_funcs[target->mode];
 
   if ( step <= 0 || hline_func == NULL || !height || !width )
@@ -223,14 +218,14 @@ grFillGrid( grBitmap*  target,
   }
 
   /* background with vertical lines */
-  hline_func( orig, 0, width, 1, back );
+  hline_func( orig, 0, width, 1, 0, back );
 
   x %= step;
   if ( x < 0 )
     x += step;
 
-  if ( bpp && x < width )
-    hline_func( orig, x, ( width - x - 1 ) / step + 1, bpp * step, fore );
+  if ( x < width )
+    hline_func( orig, x, ( width - x - 1 ) / step + 1, step, 0, fore );
 
   for ( line = orig + pitch; --height > 0; line += pitch )
     memcpy( line, orig, pitch );
@@ -243,7 +238,7 @@ grFillGrid( grBitmap*  target,
     y += step;
 
   for ( ; y < height; y += step )
-    hline_func( orig + y * pitch, 0, width, 1, fore );
+    hline_func( orig + y * pitch, 0, width, 1, 0, fore );
 }
 
 extern void
@@ -273,7 +268,7 @@ grFillHLine( grBitmap*  target,
   if ( target->pitch < 0 )
     line -= target->pitch*(target->rows-1);
 
-  hline_func( line, x, width, 1, color );
+  hline_func( line, x, width, 1, 0, color );
 }
 
 extern void
@@ -303,7 +298,7 @@ grFillVLine( grBitmap*  target,
   if ( target->pitch < 0 )
     line -= target->pitch*(target->rows-1);
 
-  hline_func( line, x, height, target->pitch, color );
+  hline_func( line, x, height, 0, target->pitch, color );
 }
 
 extern void
@@ -357,7 +352,7 @@ grFillRect( grBitmap*   target,
   case gr_pixel_mode_rgb565:
   case gr_pixel_mode_rgb555:
     size += 2;
-    hline_func( line, x, width, 1, color );
+    hline_func( line, x, width, 1, 0, color );
     for ( line += size * x; --height > 0; line += target->pitch )
       memcpy( line + target->pitch, line, (size_t)size * (size_t)width );
     break;
@@ -367,7 +362,7 @@ grFillRect( grBitmap*   target,
   case gr_pixel_mode_pal4:
   case gr_pixel_mode_mono:
     for ( ; height-- > 0; line += target->pitch )
-      hline_func( line, x, width, 1, color );
+      hline_func( line, x, width, 1, 0, color );
     break;
 
   default:
