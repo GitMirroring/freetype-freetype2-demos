@@ -25,6 +25,10 @@
 #include "win32/grwin32.h"
 #endif
 
+#ifdef DEVICE_MACOS
+#include "macos/grmacos.h"
+#endif
+
 #ifdef macintosh
 #include "mac/grmac.h"
 #endif
@@ -77,8 +81,8 @@
     {
       if ( chain->device->init() != 0 )
         *chptr = chain->next;
-
-      chptr = &chain->next;
+      else
+        chptr = &chain->next;
       chain = chain->next;
     }
 

@@ -19,6 +19,10 @@
 project('freetype-demos', 'c', 'cpp',
   version: '2.15.0')
 
+if host_machine.system() == 'darwin'
+  add_languages('objc', native: false)
+endif
+
 
 # Access to the FreeType 2 source tree is required, since some of the demo
 # programs rely on internal headers (e.g., `ttdebug`).  See `README.meson`

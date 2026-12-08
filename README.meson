@@ -55,6 +55,17 @@ The binaries can  then be found in in the  `build` subdirectory except
 `ftinspect`, which is put into `build/src/ftinspect`.
 
 
+Native macOS graphics
+---------------------
+
+On macOS, the native Cocoa graphics driver is built automatically with
+Apple's Objective-C compiler and AppKit framework.  It does not require
+XQuartz.  The driver supports monochrome, grayscale, 24-bit RGB, and native
+32-bit RGB bitmaps.  Bitmap dimensions are measured in backing pixels, so
+windows render at the display's native resolution on Retina screens and
+produce resize events when their backing scale changes.
+
+
 Installation with `meson install`
 ---------------------------------
 

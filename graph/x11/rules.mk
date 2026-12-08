@@ -9,10 +9,11 @@ ifeq ($(PKG_CONFIG),)
   PKG_CONFIG = pkg-config
 endif
 
-X11_CFLAGS ?= $(shell $(PKG_CONFIG) --cflags x11)
-X11_LIBS   ?= $(shell $(PKG_CONFIG) --libs x11)
+ifneq ($(shell uname -s),Darwin)
+  X11_CFLAGS ?= $(shell $(PKG_CONFIG) --cflags x11)
+  X11_LIBS   ?= $(shell $(PKG_CONFIG) --libs x11)
 
-ifneq ($(X11_LIBS),)
+  ifneq ($(X11_LIBS),)
   # The GRAPH_LINK variable is expanded each time an executable is linked
   # against the graphics library.
   #
@@ -48,6 +49,7 @@ ifneq ($(X11_LIBS),)
                 $I$(subst /,$(COMPILER_SEP),$(GR_X11)) \
                 $(subst -I,$I,$(X11_CFLAGS)) \
                 $T$(subst /,$(COMPILER_SEP),$@ $<)
+  endif
   endif
 endif
 

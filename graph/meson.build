@@ -51,19 +51,26 @@ if host_machine.system() == 'windows'
   graph_dependencies += [meson.get_compiler('c').find_library('gdiplus')]
 
 elif host_machine.system() == 'darwin'
-  message('Native macOS driver is not implemented - use XQuartz')
-  graph_c_args += ['-DDEVICE_MAC']
+  appkit_dep = dependency('appleframeworks', modules: ['AppKit'])
+  graph_sources += files([
+    'macos/grmacos.h',
+    'macos/grmacos.m',
+  ])
+  graph_c_args += ['-DDEVICE_MACOS']
+  graph_dependencies += [appkit_dep]
 endif
 
-x11_dep = dependency('x11',
-  required: false)
-if x11_dep.found()
-  graph_sources += files([
-    'x11/grx11.c',
-    'x11/grx11.h',
-  ])
-  graph_c_args += ['-DDEVICE_X11']
-  graph_dependencies += [x11_dep]
+if host_machine.system() != 'darwin'
+  x11_dep = dependency('x11',
+    required: false)
+  if x11_dep.found()
+    graph_sources += files([
+      'x11/grx11.c',
+      'x11/grx11.h',
+    ])
+    graph_c_args += ['-DDEVICE_X11']
+    graph_dependencies += [x11_dep]
+  endif
 endif
 
 graph_include_dir = include_directories('.')
@@ -74,5 +81,16 @@ graph_lib = static_library('graph',
   c_args: graph_c_args,
   dependencies: graph_dependencies,
 )
+
+if host_machine.system() == 'darwin'
+  macos_test = executable('grmacos-test',
+    'macos/grmacos-test.m',
+    include_directories: graph_include_dir,
+    dependencies: graph_dependencies,
+    link_with: graph_lib,
+    build_by_default: false,
+  )
+  test('macos', macos_test)
+endif
 
 # EOF
