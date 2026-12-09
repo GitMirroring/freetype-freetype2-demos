@@ -403,11 +403,11 @@
       case gr_pixel_mode_mono:
         for ( i = 0; i < r; i++ )
         {
-          for ( j = 0; j < bit->width; j++ )
-            if ( s[i * p + j / scale / 8] & ( 0x80 >> ( j / scale & 7 ) ) )
-              line[j / 8] |= 0x80 >> ( j & 7 );
-            else
-              line[j / 8] &= ~( 0x80 >> ( j & 7 ) );
+          memset( line, 0, (size_t)( bit->pitch ) );
+          for ( j = 0; j < w; j++ )
+            if ( s[i * p + j / 8] & ( 0x80 >> ( j & 7 ) ) )
+              for ( k = j * scale; k < ( j + 1 ) * scale; k++ )
+                line[k / 8] |= 0x80 >> ( k & 7 );
 
           for ( k = 1; k < scale; k++, line += bit->pitch )
             memcpy( line + bit->pitch, line, (size_t)( bit->pitch ) );
