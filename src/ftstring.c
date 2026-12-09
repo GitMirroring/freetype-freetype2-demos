@@ -702,9 +702,8 @@
       "\n",
              execname );
     fprintf( stderr,
-      "  pt        The point size for the given resolution.\n"
-      "            If resolution is 72dpi, this directly gives the\n"
-      "            ppem value (pixels per EM).\n" );
+      "  pt        The point size for the given resolution or\n"
+      "            the ppem value (pixels per EM) assuming 72 dpi.\n" );
     fprintf( stderr,
       "  font      The font file(s) to display.\n"
       "            For Type 1 font files, ftstring also tries to attach\n"

@@ -1735,9 +1735,8 @@
       "\n",
              execname );
     fprintf( stderr,
-      "  pt        The point size for the given resolution.\n"
-      "            If resolution is 72dpi, this directly gives the\n"
-      "            ppem value (pixels per EM).\n" );
+      "  pt        The point size for the given resolution or\n"
+      "            the ppem value (pixels per EM) assuming 72 dpi.\n" );
     fprintf( stderr,
       "  font      The font file(s) to display.\n"
       "            For Type 1 font files, ftgrid also tries to attach\n"
@@ -1750,7 +1749,7 @@
       "            (default: 640x480x24).\n"
       "  -k keys   Emulate sequence of keystrokes upon start-up.\n"
       "            If the keys contain `q', use batch mode.\n"
-      "  -r R      Use resolution R dpi (default: 72dpi).\n"
+      "  -r R      Use resolution R dpi (default: 72 dpi).\n"
       "  -f index  Specify first index to display (default: 0).\n"
       "  -e enc    Specify encoding tag (default: no encoding).\n"
       "            Common values: `unic' (Unicode), `symb' (symbol),\n"

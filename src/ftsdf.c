@@ -669,11 +669,11 @@
       "-------------------------------------------------------------------\n"
       "\n" );
     fprintf( stderr,
-      "Usage: %s pt font\n"
+      "Usage: %s ppem font\n"
       "\n",
              exec_name );
     fprintf( stderr,
-      "  pt    The point size for the given resolution.\n" );
+      "  ppem  The size in pixels per EM.\n" );
     fprintf( stderr,
       "  font  The font file to use for generating SDF.\n" );
 

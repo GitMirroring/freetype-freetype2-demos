@@ -963,9 +963,8 @@
       "\n",
              execname );
     fprintf( stderr,
-      "  pt           The point size for the given resolution.\n"
-      "               If resolution is 72dpi, this directly gives the\n"
-      "               ppem value (pixels per EM).\n" );
+      "  pt           The point size for the given resolution or\n"
+      "               the ppem value (pixels per EM) assuming 72 dpi.\n" );
     fprintf( stderr,
       "  font         The font file(s) to display.\n"
       "\n" );
@@ -973,7 +972,7 @@
       "  -d WxH       Set window dimensions (default: %ux%u).\n",
              DIM_X, DIM_Y );
     fprintf( stderr,
-      "  -r R         Use resolution R dpi (default: 72dpi).\n"
+      "  -r R         Use resolution R dpi (default: 72 dpi).\n"
       "  -f index     Specify first glyph index to display.\n"
       "  -e encoding  Specify encoding tag (default: no encoding).\n"
       "               Common values: `unic' (Unicode), `symb' (symbol),\n"
