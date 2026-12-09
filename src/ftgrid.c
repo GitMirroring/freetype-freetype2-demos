@@ -229,6 +229,8 @@
     int  x_org   = st->x_origin;
     int  y_org   = st->y_origin;
     int  xy_incr = (int)st->scale;
+    int  x;
+
 
     if ( xy_incr >= 4 && st->do_grid )
       grFillGrid( st->disp_bitmap, x_org, y_org, xy_incr,
@@ -240,6 +242,31 @@
                  st->disp_height, st->axis_color );
     grFillHLine( st->disp_bitmap, 0, y_org,
                  st->disp_width,  st->axis_color );
+
+    /* display scale */
+    if ( st->scale == xy_incr )
+      x = snprintf( st->header_buffer, sizeof ( st->header_buffer ),
+                    "%d:1", xy_incr );
+    else
+    {
+      int  exp;
+      int  frc = (int)( 8.0f * frexpf( st->scale, &exp ) );
+
+
+      while ( ~frc & 1 )
+      {
+        frc >>= 1;
+        exp ++;
+      }
+
+      x = snprintf( st->header_buffer, sizeof ( st->header_buffer ),
+                    "%d:%d", frc, 1 << ( 3 - exp ) );
+    }
+
+    grWriteCellString( display->bitmap,
+                       display->bitmap->width - 8 * x,
+                       display->bitmap->rows - GR_FONT_SIZE,
+                       st->header_buffer, display->fore_color );
   }
 
 
@@ -1666,38 +1693,11 @@
 
     if ( handle->current_font->num_indices )
     {
-      int  x;
-
-
-      x = snprintf( status.header_buffer, BUFSIZE,
-                    handle->encoding == FT_ENCODING_ORDER   ? "%d/%d" :
-                    handle->encoding == FT_ENCODING_UNICODE ? "U+%04X/U+%04X" :
-                                                              "0x%X/0x%X",
-                    status.Num, handle->current_font->num_indices - 1 );
-
-      grWriteCellString( display->bitmap,
-                         display->bitmap->width - 8 * x,
-                         display->bitmap->rows - GR_FONT_SIZE,
-                         status.header_buffer, display->fore_color );
-
-      if ( status.scale == truncf( status.scale ) )
-        snprintf( status.header_buffer, sizeof ( status.header_buffer ),
-                  "%g:1", status.scale );
-      else
-      {
-        int  exp;
-        int  frc = (int)( 8.0f * frexpf( status.scale, &exp ) );
-
-
-        while ( ~frc & 1 )
-        {
-          frc >>= 1;
-          exp ++;
-        }
-
-        snprintf( status.header_buffer, sizeof ( status.header_buffer ),
-                  "%d:%d", frc, 1 << ( 3 - exp ) );
-      }
+      snprintf( status.header_buffer, BUFSIZE,
+                handle->encoding == FT_ENCODING_ORDER   ? "%d/%d" :
+                handle->encoding == FT_ENCODING_UNICODE ? "U+%04X/U+%04X" :
+                                                          "0x%X/0x%X",
+                status.Num, handle->current_font->num_indices - 1 );
 
       grWriteCellString( display->bitmap,
                          0, display->bitmap->rows - GR_FONT_SIZE,
