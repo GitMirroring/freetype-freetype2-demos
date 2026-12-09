@@ -1400,8 +1400,6 @@
       }
     }
 
-    status.header = NULL;
-
     switch ( event.key )
     {
     case grKeyEsc:
