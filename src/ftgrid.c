@@ -1660,8 +1660,11 @@
                         status.Num, error_code );
 
     if ( status.header )
+    {
       grWriteCellString( display->bitmap, 0, 3 * HEADER_HEIGHT,
                          status.header, display->fore_color );
+      status.header = NULL;
+    }
 
     if ( handle->current_font->num_indices )
     {
