@@ -93,8 +93,8 @@
    */
 
 #define CACHE_SIZE  1024
-#define BENCH_TIME  2.0
-#define FACE_SIZE   10
+#define BENCH_TIME  4.0
+#define FACE_SIZE   16
 
 
   static FT_Library        lib;
@@ -1080,7 +1080,7 @@
       "  -r N      Set render mode to N\n"
       "              0: normal, 1: light, 2: mono, 3: LCD, 4: LCD vertical\n"
       "            (default is 0).\n"
-      "  -s S      Use S ppem as face size (default is %dppem).\n"
+      "  -s S      Use S ppem as face size (default is %d ppem).\n"
       "            If set to zero, don't call FT_Set_Pixel_Sizes.\n"
       "            Use value 0 with option `-f 1' or something similar to\n"
       "            load the glyphs unscaled, otherwise errors will show up.\n",
