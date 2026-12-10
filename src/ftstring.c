@@ -716,7 +716,7 @@
       "            (default: 640x480x24).\n"
       "  -k keys   Emulate sequence of keystrokes upon start-up.\n"
       "            If the keys contain `q', use batch mode.\n"
-      "  -r R      Use resolution R dpi (default: 72dpi).\n"
+      "  -r R      Use resolution R dpi (default: 72 dpi).\n"
       "  -e enc    Specify encoding tag (default: Unicode).\n"
       "            Common values: `unic' (Unicode), `symb' (symbol),\n"
       "            `ADOB' (Adobe standard), `ADBC' (Adobe custom),\n"
