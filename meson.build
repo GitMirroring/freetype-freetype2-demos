@@ -130,7 +130,7 @@ executable('ftgamma',
 
 executable('ftgrid',
   'src/ftgrid.c',
-  dependencies: libfreetype2_dep,
+  dependencies: [libfreetype2_dep, math_dep],
   include_directories: graph_include_dir,
   link_with: [ftcommon_lib, output_lib],
   install: true)
