@@ -404,9 +404,9 @@
 
 
   static void
-  bitmap_scale( GridStatus  st,
-                grBitmap*   bit,
-                int         scale )
+  bitmap_scale( grBitmap*  bit,
+                int        scale,
+                int        gray )
   {
     int             r = bit->rows;
     int             w = bit->width;
@@ -428,7 +428,7 @@
     switch( bit->mode )
     {
       case gr_pixel_mode_mono:
-        for ( i = 0; i < r; i++ )
+        for ( i = 0; i < r; i++, s += p )
         {
           memset( line, 0, (size_t)( bit->pitch ) );
           for ( j = 0; j < w; j++ )
@@ -437,7 +437,7 @@
             int  width = 0;
             int  c1, c2, lmask, rmask;
 
-            while ( s[i * p + j / 8] & ( 0x80 >> ( j & 7 ) ) && j < w )
+            while ( s[j >> 3] & ( 0x80 >> ( j & 7 ) ) && j < w )
             {
               width += scale;
               j++;
@@ -476,10 +476,10 @@
 
       case gr_pixel_mode_gray:
       Gray:
-        for ( i = 0; i < r; i++ )
+        for ( i = 0; i < r; i++, s += p )
         {
           for ( j = 0; j < w; j++ )
-            memset( line + j * scale, s[i * p + j], (size_t)scale );
+            memset( line + j * scale, s[j], (size_t)scale );
 
           for ( k = 1; k < scale; k++, line += bit->pitch )
             memcpy( line + bit->pitch, line, (size_t)( bit->pitch ) );
@@ -489,16 +489,16 @@
 
       case gr_pixel_mode_lcd:
       case gr_pixel_mode_lcd2:
-        if ( st->work & DO_GRAY_BITMAP )
+        if ( gray )
           goto Gray;
-        for ( i = 0; i < r; i++ )
+        for ( i = 0; i < r; i++, s += p )
         {
           for ( j = 0; j < w; j += 3 )
             for ( k = 0; k < scale; k++ )
             {
-              line[j * scale + 3 * k    ] = s[i * p + j    ];
-              line[j * scale + 3 * k + 1] = s[i * p + j + 1];
-              line[j * scale + 3 * k + 2] = s[i * p + j + 2];
+              line[j * scale + 3 * k    ] = s[j    ];
+              line[j * scale + 3 * k + 1] = s[j + 1];
+              line[j * scale + 3 * k + 2] = s[j + 2];
             }
 
           for ( k = 1; k < scale; k++, line += bit->pitch )
@@ -509,18 +509,18 @@
 
       case gr_pixel_mode_lcdv:
       case gr_pixel_mode_lcdv2:
-        if ( st->work & DO_GRAY_BITMAP )
+        if ( gray )
           goto Gray;
-        for ( i = 0; i < r; i += 3 )
+        for ( i = 0; i < r; i += 3, s += 3 * p )
         {
           for ( j = 0; j < w; j++ )
           {
             memset( line + j * scale,
-                    s[i * p +         j], (size_t)scale );
+                    s[        j], (size_t)scale );
             memset( line + j * scale +     bit->pitch,
-                    s[i * p +     p + j], (size_t)scale );
+                    s[    p + j], (size_t)scale );
             memset( line + j * scale + 2 * bit->pitch,
-                    s[i * p + 2 * p + j], (size_t)scale );
+                    s[2 * p + j], (size_t)scale );
           }
 
           for ( k = 1; k < scale; k++, line += 3 * bit->pitch )
@@ -530,10 +530,10 @@
         break;
 
       case gr_pixel_mode_bgra:
-        for ( i = 0; i < r; i++ )
+        for ( i = 0; i < r; i++, s += p )
         {
           FT_UInt32*  l4 = (FT_UInt32*)line;
-          FT_UInt32*  s4 = (FT_UInt32*)( s + i * p );
+          FT_UInt32*  s4 = (FT_UInt32*)s;
 
           for ( j = 0; j < w; j++, s4++ )
             for ( k = 0; k < scale; k++, l4++ )
@@ -697,7 +697,7 @@
 
         if ( width > 0 && rows > 0 )
         {
-          bitmap_scale( st, &bitg, scale );
+          bitmap_scale( &bitg, scale, st->work & DO_GRAY_BITMAP );
 
           grBlitGlyphToSurface( display->surface, &bitg,
                                 ox + left * scale, oy - top * scale,
