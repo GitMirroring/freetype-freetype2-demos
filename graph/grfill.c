@@ -39,26 +39,26 @@ gr_fill_hline_mono( unsigned char*  line,
   {
     if ( c1 == c2 )
       for ( ; width > 0; width--, line += incr )
-        line[c1] = (unsigned char)( line[c1] | (lmask & rmask));
+        line[c1] |= lmask & rmask;
     else
     {
-      line[c1] = (unsigned char)(line[c1] | lmask);
-      for ( ++c1; c1 < c2; c1++ )
-        line[c1] = 0xFF;
-      line[c2] = (unsigned char)(line[c2] | rmask);
+      line[c1] |= lmask;
+      c1++;
+      memset( line + c1, 0xFF, c2 - c1 );
+      line[c2] |= rmask;
     }
   }
   else
   {
     if ( c1 == c2 )
       for ( ; width > 0; width--, line += incr )
-        line[c1] = (unsigned char)( line[c1] & ~(lmask & rmask) );
+        line[c1] &= ~( lmask & rmask );
     else
     {
-      line[c1] = (unsigned char)(line[c1] & ~lmask);
-      for (++c1; c1 < c2; c1++)
-        line[c1] = 0;
-      line[c2] = (unsigned char)(line[c2] & ~rmask);
+      line[c1] &= ~lmask;
+      c1++;
+      memset( line + c1, 0, c2 - c1 );
+      line[c2] &= ~rmask;
     }
   }
 }
@@ -74,25 +74,21 @@ gr_fill_hline_4( unsigned char*  line,
   int  col = (int)( color.value | ( color.value << 4 ) );
   int  height;
 
-  line += (x >> 1);
+  line += x >> 1;
 
   if ( incr )  /* vertical */
-  {
     height = width;
-    width  = 1;
-  }
-  else              /* horizontal */
-    height = 1;
+  else         /* horizontal */
+    height = incr = 1;
 
   if ( x & 1 )
     for ( ; height > 0; height--, width--, line += incr )
       line[0] = (unsigned char)((line[0] & 0xF0) | (col & 0x0F));
 
-  for ( ; width > 1; width -= 2, line++ )
-    line[0] = (unsigned char)col;
+  memset( line, col, width >> 1 );
 
-  if ( width > 0 )
-    for ( ; height > 0; height--, line += incr )
+  if ( width & 1 )
+    for ( line += width >> 1; height > 0; height--, line += incr )
       line[0] = (unsigned char)((line[0] & 0x0F) | (col & 0xF0));
 }
 
