@@ -28,9 +28,10 @@ gr_fill_hline_mono( unsigned char*  line,
   else              /* horizontal */
   {
     c1    = x >> 3;
-    lmask = 0xFF >> (x & 7);
-    c2    = (x+width-1) >> 3;
-    rmask = 0x7F8 >> ((x+width-1) & 7);
+    lmask = 0x00FF >> (x & 7);
+    x    += width - 1;
+    c2    = x >> 3;
+    rmask = 0x7F80 >> (x & 7);
     width = 1;
   }
 
