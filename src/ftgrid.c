@@ -432,9 +432,36 @@
         {
           memset( line, 0, (size_t)( bit->pitch ) );
           for ( j = 0; j < w; j++ )
-            if ( s[i * p + j / 8] & ( 0x80 >> ( j & 7 ) ) )
-              for ( k = j * scale; k < ( j + 1 ) * scale; k++ )
-                line[k / 8] |= 0x80 >> ( k & 7 );
+          {
+            int  x     = j * scale;
+            int  width = 0;
+            int  c1, c2, lmask, rmask;
+
+            while ( s[i * p + j / 8] & ( 0x80 >> ( j & 7 ) ) && j < w )
+            {
+              width += scale;
+              j++;
+            }
+
+            if ( !width )
+              continue;
+
+            c1    = x >> 3;
+            lmask = 0x00FF >> (x & 7);
+            x    += width - 1;
+            c2    = x >> 3;
+            rmask = 0x7F80 >> (x & 7);
+
+            if ( c1 == c2 )
+              line[c1] |= lmask & rmask;
+            else
+            {
+              line[c1] |= lmask;
+              c1++;
+              memset( line + c1, 0xFF, c2 - c1 );
+              line[c2] |= rmask;
+            }
+          }
 
           for ( k = 1; k < scale; k++, line += bit->pitch )
             memcpy( line + bit->pitch, line, (size_t)( bit->pitch ) );
