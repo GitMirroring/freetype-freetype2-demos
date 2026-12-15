@@ -437,7 +437,7 @@
             int  width = 0;
             int  c1, c2, lmask, rmask;
 
-            while ( s[j >> 3] & ( 0x80 >> ( j & 7 ) ) && j < w )
+            while ( j < w && s[j >> 3] & ( 0x80 >> ( j & 7 ) ) )
             {
               width += scale;
               j++;
