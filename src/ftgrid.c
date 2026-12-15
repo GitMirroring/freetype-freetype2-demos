@@ -1249,11 +1249,11 @@
       event_font_change( 0 );
     }
 
-    snprintf( status.header_buffer, sizeof ( status.header_buffer ),
+    snprintf( status.header_buffer, BUFSIZE,
               "rendering mode changed to %s",
               lcd_mode );
 
-    status.header = (const char *)status.header_buffer;
+    status.header = status.header_buffer;
 
     FTDemo_Update_Current_Flags( handle );
   }
@@ -1301,11 +1301,11 @@
         break;
       }
 
-      snprintf( status.header_buffer, sizeof ( status.header_buffer ),
+      snprintf( status.header_buffer, BUFSIZE,
                 "LCD filter changed to %s",
                 lcd_filter );
 
-      status.header = (const char *)status.header_buffer;
+      status.header = status.header_buffer;
 
       FT_Library_SetLcdFilter( handle->library, status.lcd_filter );
     }
