@@ -20,6 +20,8 @@ gr_fill_hline_mono( unsigned char*  line,
 {
   int c1, c2, lmask, rmask;
 
+  (void)sx;   /* unused */
+
   if ( incr )  /* vertical */
   {
     c1 = c2 = x >> 3;
@@ -73,6 +75,8 @@ gr_fill_hline_4( unsigned char*  line,
 {
   int  col = (int)( color.value | ( color.value << 4 ) );
   int  height;
+
+  (void)sx;   /* unused */
 
   line += x >> 1;
 
