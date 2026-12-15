@@ -243,30 +243,38 @@
     grFillHLine( st->disp_bitmap, 0, y_org,
                  st->disp_width,  st->axis_color );
 
-    /* display scale */
-    if ( st->scale == xy_incr )
-      x = snprintf( st->header_buffer, sizeof ( st->header_buffer ),
-                    "%d:1", xy_incr );
+   /* display message or scale */
+    if ( st->header )
+      x = strlen( st->header );
     else
     {
-      int  exp;
-      int  frc = (int)( 8.0f * frexpf( st->scale, &exp ) );
-
-
-      while ( ~frc & 1 )
+      if ( st->scale == xy_incr )
+        x = snprintf( st->header_buffer, BUFSIZE,
+                      "%d:1", xy_incr );
+      else
       {
-        frc >>= 1;
-        exp ++;
+        int  exp;
+        int  frc = (int)( 8.0f * frexpf( st->scale, &exp ) );
+
+
+        while ( ~frc & 1 )
+        {
+          frc >>= 1;
+          exp ++;
+        }
+
+        x = snprintf( st->header_buffer, BUFSIZE,
+                      "%d:%d", frc, 1 << ( 3 - exp ) );
       }
 
-      x = snprintf( st->header_buffer, sizeof ( st->header_buffer ),
-                    "%d:%d", frc, 1 << ( 3 - exp ) );
+      st->header = st->header_buffer;
     }
 
     grWriteCellString( display->bitmap,
                        display->bitmap->width - 8 * x,
                        display->bitmap->rows - GR_FONT_SIZE,
-                       st->header_buffer, display->fore_color );
+                       st->header, display->fore_color );
+    st->header = NULL;
   }
 
 
@@ -1711,13 +1719,6 @@
     FTDemo_Draw_Header( handle, display, status.ptsize, status.res,
                         status.Num, error_code );
 
-    if ( status.header )
-    {
-      grWriteCellString( display->bitmap, 0, 3 * HEADER_HEIGHT,
-                         status.header, display->fore_color );
-      status.header = NULL;
-    }
-
     if ( handle->current_font->num_indices )
     {
       snprintf( status.header_buffer, BUFSIZE,
@@ -1742,9 +1743,8 @@
                   : status.mm->axis[status.current_axis].name,
                 status.design_pos[status.current_axis] / 65536.0 );
 
-      status.header = (const char *)status.header_buffer;
-      grWriteCellString( display->bitmap, 0, 4 * HEADER_HEIGHT,
-                         status.header, display->fore_color );
+      grWriteCellString( display->bitmap, 0, 3 * HEADER_HEIGHT,
+                         status.header_buffer, display->fore_color );
     }
   }
 
