@@ -74,26 +74,13 @@ gr_fill_hline_4( unsigned char*  line,
                  grColor         color )
 {
   int  col = (int)( color.value | ( color.value << 4 ) );
-  int  height;
+  int  m;
 
-  (void)sx;   /* unused */
-
-  line += x >> 1;
-
-  if ( incr )  /* vertical */
-    height = width;
-  else         /* horizontal */
-    height = incr = 1;
-
-  if ( x & 1 )
-    for ( ; height > 0; height--, width--, line += incr )
-      line[0] = (unsigned char)((line[0] & 0xF0) | (col & 0x0F));
-
-  memset( line, col, width >> 1 );
-
-  if ( width & 1 )
-    for ( line += width >> 1; height > 0; height--, line += incr )
-      line[0] = (unsigned char)((line[0] & 0x0F) | (col & 0xF0));
+  for ( ; width > 0; width--, line += incr, x += sx )
+  {
+    m = (x & 1) ? 0xF0 : 0x0F;
+    line[x >> 1] = (unsigned char)((line[x >> 1] & m) | (col & ~m));
+  }
 }
 
 static void
